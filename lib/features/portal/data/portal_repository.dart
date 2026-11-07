@@ -479,21 +479,50 @@ class PortalRepository {
     throw UnsupportedError('Auto-renew changes are not available yet.');
   }
 
-  /// POST /user — changes the account password. Unlike the other actions,
-  /// `current_password` here really is the user's current password (used
-  /// by the server to confirm identity), not a boolean flag.
+  /// Changes the account password through Laravel. The SAS credential remains
+  /// encrypted on the server and is never returned to the mobile client.
   Future<void> changePassword({
     required String newPassword,
     required String currentPassword,
   }) async {
-    throw UnsupportedError('Password changes are not available yet.');
+    try {
+      await apiClient.dio.post(
+        '/portal/password',
+        data: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception(SasMessages.sessionExpired);
+      }
+      if (e.response?.statusCode == 422) {
+        throw Exception(_messageFromResponse(e, SasMessages.passwordError));
+      }
+      throw Exception(_friendlyError(e, SasMessages.passwordError));
+    }
   }
 
   /// POST /service — requests a package change. A 200 response is the
   /// server accepting the request; it does not guarantee the subscription
   /// has actually switched yet (see [verifyProfileChange]).
   Future<void> changeSubscription(String targetProfileId) async {
-    throw UnsupportedError('Package changes are not available yet.');
+    try {
+      await apiClient.dio.post(
+        '/portal/subscription',
+        data: {'profile_id': targetProfileId},
+      );
+      invalidatePortalCache();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception(SasMessages.sessionExpired);
+      }
+      if (e.response?.statusCode == 422) {
+        throw Exception(_messageFromResponse(e, SasMessages.changeSubError));
+      }
+      throw Exception(_friendlyError(e, SasMessages.changeSubError));
+    }
   }
 
   /// Polls `/service` and `/user` a few times after [changeSubscription] to
@@ -503,6 +532,20 @@ class PortalRepository {
     String targetProfileId, {
     int attempts = 3,
   }) async {
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      // SAS accepts a package-change request before its read model has caught
+      // up. A bounded retry keeps the UI responsive while still confirming a
+      // fast update when one is available.
+      await Future<void>.delayed(const Duration(seconds: 1));
+      invalidatePortalCache();
+      try {
+        final subscription = _map(_account(await _portal())['subscription']);
+        if ('${subscription['profile_id']}' == targetProfileId) return true;
+      } on DioException {
+        // Preserve the accepted request result; the controller will show the
+        // useful pending-confirmation message rather than masking it.
+      }
+    }
     return false;
   }
 
@@ -516,6 +559,24 @@ class PortalRepository {
     if (e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout) {
       return SasMessages.networkError;
+    }
+    return fallback;
+  }
+
+  String _messageFromResponse(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final message = data['message'];
+      if (message is String && message.trim().isNotEmpty) return message;
+      final errors = data['errors'];
+      if (errors is Map) {
+        for (final value in errors.values) {
+          if (value is List && value.isNotEmpty && value.first is String) {
+            return value.first as String;
+          }
+        }
+      }
+      return SasMessages.translate(data, fallback);
     }
     return fallback;
   }

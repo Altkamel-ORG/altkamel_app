@@ -25,7 +25,7 @@ class ContractDownloadService {
     }
 
     final directory = await getTemporaryDirectory();
-    final file = File('${directory.path}/عقد_التكامل.html');
+    final file = File('${directory.path}/عقد_التكامل.pdf');
     await file.writeAsBytes(bytes, flush: true);
 
     final savedPath = await FlutterFileDialog.saveFile(
@@ -35,10 +35,10 @@ class ContractDownloadService {
       return 'تم إلغاء اختيار مكان حفظ العقد.';
     }
 
-    final result = await OpenFilex.open(savedPath, type: 'text/html');
+    final result = await OpenFilex.open(savedPath, type: 'application/pdf');
     if (result.type != ResultType.done) {
       return 'تم حفظ العقد في الموقع الذي اخترته.';
     }
-    return 'تم حفظ العقد وفتحه. يمكنك طباعته أو حفظه كملف PDF من المتصفح.';
+    return 'تم حفظ العقد وفتحه كملف PDF.';
   }
 }
