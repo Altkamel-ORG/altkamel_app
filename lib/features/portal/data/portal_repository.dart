@@ -463,10 +463,18 @@ class PortalRepository {
     }
   }
 
-  /// Mutating portal features are intentionally unavailable until Laravel
-  /// implements and audits their dedicated endpoints.
+  /// Redeems a 12-digit voucher through Laravel; SAS credentials remain
+  /// encrypted server-side and the portal cache is refreshed afterwards.
   Future<void> redeemCode(String pin) async {
-    throw UnsupportedError('Voucher redemption is not available yet.');
+    try {
+      await apiClient.dio.post('/portal/redeem', data: {'pin': pin});
+      invalidatePortalCache();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception(SasMessages.sessionExpired);
+      }
+      throw Exception(_friendlyError(e, SasMessages.redeemInvalidError));
+    }
   }
 
   /// POST /user/activate — activates the subscription, deducting balance.
