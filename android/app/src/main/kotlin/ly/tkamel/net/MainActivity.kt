@@ -1,4 +1,4 @@
-package ly.altkamel.altkamel_app
+package ly.tkamel.net
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

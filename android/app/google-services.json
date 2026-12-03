@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "537916080912",
+    "project_id": "altkamel-app",
+    "storage_bucket": "altkamel-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:537916080912:android:079c8568ae899ef5671b95",
+        "android_client_info": {
+          "package_name": "ly.altkamel.altkamel_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4N0m4NC2uboodK357nIM1CqLlGmPVSWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:537916080912:android:04593b673bce012f671b95",
+        "android_client_info": {
+          "package_name": "ly.tkamel.net"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4N0m4NC2uboodK357nIM1CqLlGmPVSWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

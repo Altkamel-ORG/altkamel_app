@@ -75,7 +75,7 @@ class TowersTab extends StatelessWidget {
                       TileLayer(
                         urlTemplate:
                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'ly.altkamel.altkamel_app',
+                        userAgentPackageName: 'ly.tkamel.net',
                       ),
                       MarkerLayer(
                         markers: towers

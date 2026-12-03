@@ -2,7 +2,7 @@
 
 This app uses Firebase Cloud Messaging only for Android device-token registration.
 
-1. In Firebase Console, register Android package `ly.altkamel.altkamel_app`.
+1. In Firebase Console, register Android package `ly.tkamel.net`.
 2. Download its `google-services.json`.
 3. Copy it to `android/app/google-services.json`.
 4. Run `flutter pub get`, then build or run the Android app on a physical device with Google Play services.
