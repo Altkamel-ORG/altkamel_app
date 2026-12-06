@@ -26,10 +26,13 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
         NavigationDelegate(
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
-            // Laravel returns to the app's custom scheme only after the
-            // gateway page has finished. Close the sheet and let the caller
-            // query the authoritative API state.
-            if (uri != null && uri.scheme != 'https' && uri.scheme != 'http') {
+            // The payment gateway can use custom redirects during 3-D Secure
+            // and OTP authentication. Only our own final callback proves the
+            // browser checkout has returned to the app; closing for any other
+            // custom scheme interrupts the gateway session on iOS.
+            final isFinalPaymentReturn =
+                uri?.scheme == 'altkamel' && uri?.host == 'payment-return';
+            if (isFinalPaymentReturn) {
               Navigator.of(context).pop(true);
               return NavigationDecision.prevent;
             }
