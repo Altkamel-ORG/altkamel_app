@@ -61,7 +61,7 @@ class AuthRepository {
             // current account completely usable.
             await storage.write(key: 'installation_id', value: installationId);
             await accountSessionStore.rememberCurrentSession(username);
-            unawaited(_registerAndroidPushToken(installationId));
+            unawaited(_registerPushToken(installationId));
             return true;
           }
 
@@ -155,9 +155,7 @@ class AuthRepository {
     return created;
   }
 
-  Future<void> _registerAndroidPushToken(String installationId) async {
-    if (!Platform.isAndroid) return;
-
+  Future<void> _registerPushToken(String installationId) async {
     try {
       final messaging = FirebaseMessaging.instance;
       final permission = await messaging.requestPermission();
