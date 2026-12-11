@@ -85,7 +85,7 @@ class PackagesTab extends StatelessWidget {
             }
 
             return RefreshIndicator(
-              onRefresh: controller.loadAll,
+              onRefresh: controller.refreshFromSas,
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 itemCount: controller.packages.length + 1,

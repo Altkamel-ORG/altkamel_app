@@ -184,6 +184,21 @@ class PortalController extends ChangeNotifier {
     unawaited(restorePendingCardRecharge());
   }
 
+  /// Pulls the latest customer-visible account state from SAS, then reloads
+  /// the local portal response that the UI renders.
+  Future<void> refreshFromSas() async {
+    try {
+      await repository.refreshPortalSnapshot();
+    } catch (e) {
+      final message = e.toString().replaceFirst('Exception: ', '').trim();
+      loadError = message.isNotEmpty ? message : SasMessages.fetchServiceError;
+      notifyListeners();
+      return;
+    }
+
+    await loadAll(force: true);
+  }
+
   Future<void> _refreshIdentity() async {
     identityLoading = true;
     notifyListeners();

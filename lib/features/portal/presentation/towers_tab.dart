@@ -23,7 +23,7 @@ class TowersTab extends StatelessWidget {
         final towers = controller.towers;
         if (towers.isEmpty) {
           return RefreshIndicator(
-            onRefresh: controller.loadAll,
+            onRefresh: controller.refreshFromSas,
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: const [
@@ -44,7 +44,7 @@ class TowersTab extends StatelessWidget {
         }
         final first = towers.first;
         return RefreshIndicator(
-          onRefresh: controller.loadAll,
+          onRefresh: controller.refreshFromSas,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [

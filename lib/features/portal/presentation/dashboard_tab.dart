@@ -159,7 +159,7 @@ class DashboardTab extends StatelessWidget {
         }
 
         return RefreshIndicator(
-          onRefresh: () => controller.loadAll(force: true),
+          onRefresh: controller.refreshFromSas,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [

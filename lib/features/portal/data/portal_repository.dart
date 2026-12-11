@@ -236,6 +236,21 @@ class PortalRepository {
     }
   }
 
+  /// Refreshes the authenticated customer's local portal snapshot directly
+  /// from SAS. This is reserved for an explicit pull-to-refresh, while normal
+  /// portal reads remain fast local reads.
+  Future<void> refreshPortalSnapshot() async {
+    try {
+      await apiClient.dio.post('/portal/refresh');
+      invalidatePortalCache();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception(SasMessages.sessionExpired);
+      }
+      throw Exception(_friendlyError(e, 'تعذّر تحديث بيانات الحساب من SAS.'));
+    }
+  }
+
   /// The live source of truth for the running subscription. The website
   /// treats a failure here as non-fatal (it falls back to `/user`'s
   /// `profile_id`), so callers may want to swallow the exception.
