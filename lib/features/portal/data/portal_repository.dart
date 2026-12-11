@@ -477,9 +477,22 @@ class PortalRepository {
     }
   }
 
-  /// POST /user/activate — activates the subscription, deducting balance.
+  /// Activates the selected subscription through Laravel. The API resolves
+  /// the SAS session server-side, so neither the SAS token nor credentials
+  /// are exposed to the mobile app.
   Future<void> activateSubscription() async {
-    throw UnsupportedError('Subscription activation is not available yet.');
+    try {
+      await apiClient.dio.post('/portal/activate');
+      invalidatePortalCache();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception(SasMessages.sessionExpired);
+      }
+      if (e.response?.statusCode == 422) {
+        throw Exception(_messageFromResponse(e, SasMessages.activateError));
+      }
+      throw Exception(_friendlyError(e, SasMessages.activateError));
+    }
   }
 
   /// POST /user — flips the `auto_renew` flag.
