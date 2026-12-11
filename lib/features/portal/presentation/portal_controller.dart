@@ -496,7 +496,7 @@ class PortalController extends ChangeNotifier {
     notifyListeners();
     try {
       await repository.activateSubscription();
-      await loadAll();
+      await loadAll(force: true);
       return SasMessages.activateSuccess;
     } catch (e) {
       return _messageOf(e, SasMessages.activateError);
