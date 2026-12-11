@@ -82,13 +82,13 @@ class PortalController extends ChangeNotifier {
   }
 
   String get currentPackageName {
-    if (currentPackage?.name.isNotEmpty == true) return currentPackage!.name;
     if (service?.profileName?.isNotEmpty == true) return service!.profileName!;
+    if (currentPackage?.name.isNotEmpty == true) return currentPackage!.name;
     if (effectiveProfileId != null) return 'باقة #$effectiveProfileId';
     return 'غير متوفر';
   }
 
-  num get currentPackagePrice => currentPackage?.price ?? service?.price ?? 0;
+  num get currentPackagePrice => service?.price ?? currentPackage?.price ?? 0;
 
   bool isCurrentPackage(PackageInfo pkg) =>
       pkg.id.toString() == effectiveProfileId?.toString();
