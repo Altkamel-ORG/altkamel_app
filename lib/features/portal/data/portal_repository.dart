@@ -528,13 +528,21 @@ class PortalRepository {
   /// POST /service — requests a package change. A 200 response is the
   /// server accepting the request; it does not guarantee the subscription
   /// has actually switched yet (see [verifyProfileChange]).
-  Future<void> changeSubscription(String targetProfileId) async {
+  /// Returns whether Laravel could confirm the new profile from SAS before
+  /// responding. A false result means the request was accepted but SAS still
+  /// needs time to expose the new subscription in its read model.
+  Future<bool> changeSubscription(String targetProfileId) async {
     try {
-      await apiClient.dio.post(
+      final response = await apiClient.dio.post(
         '/portal/subscription',
         data: {'profile_id': targetProfileId},
       );
       invalidatePortalCache();
+      final data = response.data;
+      if (data is Map && data['data'] is Map) {
+        return (data['data'] as Map)['confirmed'] == true;
+      }
+      return false;
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         throw Exception(SasMessages.sessionExpired);

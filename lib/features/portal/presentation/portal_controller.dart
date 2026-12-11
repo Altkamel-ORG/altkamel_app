@@ -544,7 +544,23 @@ class PortalController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await repository.changeSubscription(targetId);
+      final confirmedByServer = await repository.changeSubscription(targetId);
+      final verified =
+          confirmedByServer || await repository.verifyProfileChange(targetId);
+
+      if (verified && user != null) {
+        user = user!.copyWith(profileId: targetId);
+      }
+      actionLoading = false;
+      notifyListeners();
+      refreshAccountData();
+
+      return ChangeSubscriptionResult(
+        success: true,
+        message: verified
+            ? 'تم التغيير إلى ${target.name} بنجاح ✓'
+            : 'تم إرسال طلب التغيير إلى ${target.name}. لم نتمكن من تأكيد التحديث فوراً.',
+      );
     } catch (e) {
       actionLoading = false;
       notifyListeners();
@@ -553,21 +569,6 @@ class PortalController extends ChangeNotifier {
         message: _messageOf(e, SasMessages.changeSubError),
       );
     }
-
-    final verified = await repository.verifyProfileChange(targetId);
-    if (verified && user != null) {
-      user = user!.copyWith(profileId: targetId);
-    }
-    actionLoading = false;
-    notifyListeners();
-    refreshAccountData();
-
-    return ChangeSubscriptionResult(
-      success: true,
-      message: verified
-          ? 'تم التغيير إلى ${target.name} بنجاح ✓'
-          : 'تم إرسال طلب التغيير إلى ${target.name}. لم نتمكن من تأكيد التحديث فوراً.',
-    );
   }
 
   String _messageOf(Object e, String fallback) {

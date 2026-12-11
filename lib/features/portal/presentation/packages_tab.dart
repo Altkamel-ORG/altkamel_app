@@ -44,6 +44,10 @@ class PackagesTab extends StatelessWidget {
     // behind the list while the cards still use the light theme.
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('تغيير الباقة'),
+        leading: const BackButton(),
+      ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: controller,
