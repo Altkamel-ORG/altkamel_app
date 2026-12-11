@@ -596,7 +596,9 @@ class PortalRepository {
     final data = e.response?.data;
     if (data is Map) {
       final message = data['message'];
-      if (message is String && message.trim().isNotEmpty) return message;
+      if (message is String && message.trim().isNotEmpty) {
+        return SasMessages.translate(data, message);
+      }
       final errors = data['errors'];
       if (errors is Map) {
         for (final value in errors.values) {

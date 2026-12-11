@@ -3,7 +3,8 @@
 class SasMessages {
   SasMessages._();
 
-  static const networkError = 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+  static const networkError =
+      'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
   static const unexpectedError = 'حدث خطأ غير متوقع. يرجى إعادة المحاولة.';
   static const sessionExpired = 'انتهت صلاحية الجلسة.';
   static const genericError = 'حدث خطأ. حاول مجدداً.';
@@ -14,7 +15,8 @@ class SasMessages {
   static const fetchServiceError = 'تعذّر جلب بيانات الاشتراك الحالي.';
   static const changeSubError = 'فشل تغيير الباقة.';
   static const changeSubSuccess = 'تم تغيير الباقة بنجاح.';
-  static const changeSubForbidden = 'لا تملك صلاحية تغيير الباقة من البوابة. يرجى التواصل مع الدعم الفني.';
+  static const changeSubForbidden =
+      'لا تملك صلاحية تغيير الباقة من البوابة. يرجى التواصل مع الدعم الفني.';
   static const changeSubSamePackage = 'أنت تستخدم هذه الباقة حالياً.';
   static const autoRenewError = 'عذراً، لا تملك صلاحية تغيير التجديد التلقائي.';
   static const autoRenewOn = 'تم تفعيل التجديد التلقائي.';
@@ -30,13 +32,16 @@ class SasMessages {
   /// Server response codes (e.g. `rsp_invalid_username_or_password`) mapped
   /// to their Arabic explanation.
   static const Map<String, String> errors = {
-    'rsp_invalid_username_or_password': 'اسم المستخدم أو كلمة المرور غير صحيحة.',
+    'rsp_invalid_username_or_password':
+        'اسم المستخدم أو كلمة المرور غير صحيحة.',
     'rsp_user_disabled': 'الحساب موقوف. تواصل مع الدعم الفني.',
     'rsp_user_not_found': 'المستخدم غير موجود.',
     'rsp_invalid_payload': 'خطأ في التشفير.',
     'rsp_account_expired': 'انتهت صلاحية الحساب.',
     'rsp_unauthenticated': 'انتهت صلاحية الجلسة.',
     'rsp_service_change_success': 'تم تغيير الباقة بنجاح.',
+    'rsp_service_change_user_active':
+        'لا يمكن تغيير الباقة أثناء وجود اشتراك فعّال. انتظر حتى انتهاء الاشتراك أو تواصل مع الدعم الفني.',
     'rsp_success': 'تمت العملية بنجاح.',
     'rsp_invalid_pin': 'رمز البطاقة غير صحيح أو مستخدم مسبقاً.',
     'rsp_invalid_card': 'رمز الكرت غير صحيح أو تم استخدامه مسبقاً.',
@@ -50,7 +55,8 @@ class SasMessages {
   /// response and returns its Arabic translation, falling back to
   /// [fallback] when the code isn't one we recognize.
   static String translate(Map? response, String fallback) {
-    final code = response?['error'] ?? response?['message'] ?? response?['code'];
+    final code =
+        response?['error'] ?? response?['message'] ?? response?['code'];
     if (code is String && errors.containsKey(code)) return errors[code]!;
     return fallback;
   }
