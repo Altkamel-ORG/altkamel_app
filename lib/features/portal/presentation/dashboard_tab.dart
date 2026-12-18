@@ -14,12 +14,14 @@ import 'widgets/recharge_sheet.dart';
 class DashboardTab extends StatelessWidget {
   final PortalController controller;
   final VoidCallback onGoToPackages;
+  final VoidCallback onGoToInvoices;
   final AppConfigController appConfigController;
 
   const DashboardTab({
     super.key,
     required this.controller,
     required this.onGoToPackages,
+    required this.onGoToInvoices,
     required this.appConfigController,
   });
 
@@ -163,15 +165,54 @@ class DashboardTab extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              Text(
-                'مرحباً، ${controller.user?.displayName ?? ''}',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  color: colors.onSurface,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'مرحباً، ${controller.user?.displayName ?? ''}',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'إدارة خدماتك من مكان واحد',
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Image.asset(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'assets/images/brand_logo_white.png'
+                        : 'assets/images/brand_logo_blue.png',
+                    width: 42,
+                    height: 42,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) =>
+                        Icon(Icons.wifi_rounded, color: colors.primary),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
+              _BalanceCard(controller: controller),
+              const SizedBox(height: 16),
+              _QuickActions(
+                onRecharge: () => showRechargeOptionsSheet(context, controller),
+                onPackages: onGoToPackages,
+                onInvoices: onGoToInvoices,
+                onActivate: () => _confirmActivate(context),
+              ),
+              const SizedBox(height: 22),
               ListenableBuilder(
                 listenable: appConfigController,
                 builder: (_, _) => HomeBannerCarousel(
@@ -179,9 +220,7 @@ class DashboardTab extends StatelessWidget {
                 ),
               ),
               if (appConfigController.config.banners.isNotEmpty)
-                const SizedBox(height: 16),
-              _BalanceCard(controller: controller),
-              const SizedBox(height: 16),
+                const SizedBox(height: 20),
               _CurrentPackageCard(
                 controller: controller,
                 onChangePackage: onGoToPackages,
@@ -218,31 +257,102 @@ class DashboardTab extends StatelessWidget {
                   label: const Text('إزالة موقع الهوائي المحفوظ'),
                 ),
               ],
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          showRechargeOptionsSheet(context, controller),
-                      icon: const Icon(Icons.credit_card_rounded),
-                      label: const Text('شحن رصيد'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _confirmActivate(context),
-                      icon: const Icon(Icons.power_settings_new_rounded),
-                      label: const Text('تفعيل الاشتراك'),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _QuickActions extends StatelessWidget {
+  final VoidCallback onRecharge;
+  final VoidCallback onPackages;
+  final VoidCallback onInvoices;
+  final VoidCallback onActivate;
+
+  const _QuickActions({
+    required this.onRecharge,
+    required this.onPackages,
+    required this.onInvoices,
+    required this.onActivate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PortalSectionTitle('خدمات سريعة'),
+        GridView.count(
+          crossAxisCount: 4,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: 0.83,
+          children: [
+            _QuickAction(
+              icon: Icons.add_card_rounded,
+              label: 'شحن الرصيد',
+              onTap: onRecharge,
+            ),
+            _QuickAction(
+              icon: Icons.wifi_rounded,
+              label: 'الباقات',
+              onTap: onPackages,
+            ),
+            _QuickAction(
+              icon: Icons.receipt_long_rounded,
+              label: 'الفواتير',
+              onTap: onInvoices,
+            ),
+            _QuickAction(
+              icon: Icons.power_settings_new_rounded,
+              label: 'تفعيل',
+              onTap: onActivate,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 28, color: colors.primary),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w800,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -254,22 +364,23 @@ class _BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final days = controller.remainingDays;
-    final Color urgencyColor;
     final String urgencyLabel;
     if (days <= 3) {
-      urgencyColor = AppColors.rose700;
       urgencyLabel = 'حرج';
     } else if (days <= 7) {
-      urgencyColor = const Color(0xFFB45309);
       urgencyLabel = 'قريب';
     } else {
-      urgencyColor = const Color(0xFF0F766E);
       urgencyLabel = 'جيد';
     }
 
-    return PortalCard(
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -277,9 +388,9 @@ class _BalanceCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'الرصيد الحالي',
+                'رصيد حساب الإنترنت',
                 style: TextStyle(
-                  color: colors.onSurfaceVariant,
+                  color: colors.onPrimaryContainer.withValues(alpha: 0.75),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -289,13 +400,13 @@ class _BalanceCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: urgencyColor.withValues(alpha: 0.12),
+                  color: colors.surface.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   '$days يوم متبقٍ · $urgencyLabel',
                   style: TextStyle(
-                    color: urgencyColor,
+                    color: colors.onPrimaryContainer,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                   ),
@@ -304,20 +415,37 @@ class _BalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            'LD ${controller.balance.balance}',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
-              color: colors.onSurface,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                'LD ${controller.balance.balance}',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'الرصيد المتاح',
+                  style: TextStyle(
+                    color: colors.onPrimaryContainer.withValues(alpha: 0.75),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
           ),
           if (controller.balance.unpaidInvoices > 0) ...[
             const SizedBox(height: 8),
             Text(
               'لديك ${controller.balance.unpaidInvoices} فاتورة غير مدفوعة',
-              style: const TextStyle(
-                color: AppColors.rose700,
+              style: TextStyle(
+                color: colors.error,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),

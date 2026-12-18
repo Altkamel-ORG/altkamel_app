@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Brand colors pulled from the altkamel-website Tailwind config / login
-/// page, so the app matches the site's look and feel.
+/// Altkamel's approved brand colors. The primary blue, service blue, and
+/// green highlight are taken from the supplied brand guideline.
 class AppColors {
   AppColors._();
 
-  // brand.purple.600 / login button gradient start
-  static const indigo = Color(0xFF6366F1);
-  // login button gradient end (sky-500)
-  static const cyan = Color(0xFF0EA5E9);
+  static const indigo = Color(0xFF2B32B2); // Primary blue
+  static const cyan = Color(0xFF1488CC); // Service blue
+  static const emerald = Color(0xFF10B982); // Service highlight
 
   // Hero panel gradient stops (website: #0B0F24 -> #1A235A -> #2B32B2)
   static const heroStart = Color(0xFF0B0F24);
   static const heroMid = Color(0xFF1A235A);
   static const heroEnd = Color(0xFF2B32B2);
 
-  static const slateBg = Color(0xFFF8FAFC); // slate-50
+  static const slateBg = Color(0xFFF7F9FC);
   static const slate900 = Color(0xFF0F172A);
   static const slate700 = Color(0xFF334155);
   static const slate500 = Color(0xFF64748B);

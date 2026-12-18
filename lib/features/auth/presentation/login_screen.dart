@@ -14,12 +14,9 @@ import '../data/account_session_store.dart';
 import 'auth_controller.dart';
 import 'widgets/error_banner.dart';
 import 'widgets/gradient_button.dart';
-import 'widgets/login_hero_header.dart';
 
-/// Login screen mirroring the design of the altkamel-website
-/// `/portal/login` page: a gradient "brand" header (logo + headline),
-/// an Arabic, RTL form card with username/password, a "remember me"
-/// toggle and a gradient submit button.
+/// Compact, app-native sign-in screen that keeps the existing secure
+/// authentication, biometric, and saved-account flows intact.
 class LoginScreen extends StatefulWidget {
   final AuthController authController;
   final PortalController portalController;
@@ -153,53 +150,55 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-
-    // The hero header is a dark gradient, so the status bar icons need to
-    // be light to stay visible against it.
+    final colors = Theme.of(context).colorScheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: colors.brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         resizeToAvoidBottomInset: true,
-        body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LoginHeroHeader(topInset: topInset),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const _PortalBadge(),
-                      const SizedBox(height: 20),
-                      Text(
-                        'أهلاً بعودتك',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.slate900,
-                            ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _NightModeButton(
+                        controller: widget.themeModeController,
                       ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'أدخل بيانات حسابك للوصول إلى لوحة التحكم',
-                        style: TextStyle(
-                          color: AppColors.slate500,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    ),
+                    const SizedBox(height: 18),
+                    const _LoginBrand(),
+                    const SizedBox(height: 32),
+                    Text(
+                      'مرحباً بعودتك',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'سجّل الدخول لإدارة حساب الإنترنت الخاص بك.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
                       ),
-                      const SizedBox(height: 24),
-                      _buildFormCard(),
-                      const SizedBox(height: 28),
-                      _SupportFooter(onTapSupport: _openSupport),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 26),
+                    _buildFormCard(),
+                    const SizedBox(height: 26),
+                    _SupportFooter(onTapSupport: _openSupport),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -207,18 +206,29 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildFormCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 30,
-            offset: const Offset(0, 12),
+    final colors = Theme.of(context).colorScheme;
+    final outline = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: colors.outlineVariant),
+    );
+    return Theme(
+      data: Theme.of(context).copyWith(
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: 16,
           ),
-        ],
+          border: outline,
+          enabledBorder: outline,
+          focusedBorder: outline.copyWith(
+            borderSide: BorderSide(color: colors.primary, width: 1.5),
+          ),
+          errorBorder: outline.copyWith(
+            borderSide: BorderSide(color: colors.error),
+          ),
+        ),
       ),
       child: Form(
         key: _formKey,
@@ -282,16 +292,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Switch(
+                    Switch.adaptive(
                       value: _rememberMe,
-                      activeThumbColor: AppColors.indigo,
                       onChanged: (value) => setState(() => _rememberMe = value),
                     ),
                     const SizedBox(width: 4),
-                    const Text(
+                    Text(
                       'تذكر بيانات الدخول',
                       style: TextStyle(
-                        color: AppColors.slate700,
+                        color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
@@ -382,52 +391,56 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.w900,
-        color: AppColors.slate700,
+        color: Theme.of(context).colorScheme.onSurface,
         fontSize: 13,
       ),
     );
   }
 }
 
-class _PortalBadge extends StatelessWidget {
-  const _PortalBadge();
+class _LoginBrand extends StatelessWidget {
+  const _LoginBrand();
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.indigo.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.indigo.withValues(alpha: 0.2)),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      children: [
+        Image.asset(
+          isDark
+              ? 'assets/images/brand_logo_white.png'
+              : 'assets/images/brand_logo_blue.png',
+          height: 132,
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) =>
+              const Icon(Icons.wifi_rounded, color: AppColors.indigo, size: 42),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.indigo,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'بوابة مشتركي التكامل نت',
-              style: TextStyle(
-                color: AppColors.indigo,
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
+    );
+  }
+}
+
+class _NightModeButton extends StatelessWidget {
+  final ThemeModeController controller;
+
+  const _NightModeButton({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final dark = controller.mode == ThemeMode.dark;
+        return IconButton(
+          tooltip: dark ? 'الوضع النهاري' : 'الوضع الليلي',
+          onPressed: () => controller.setDark(!dark),
+          icon: Icon(
+            dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          ),
+        );
+      },
     );
   }
 }
@@ -443,21 +456,20 @@ class _SupportFooter extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Text(
+        Text(
           'تحتاج مساعدة؟ ',
           style: TextStyle(
-            color: AppColors.slate500,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w500,
           ),
         ),
-        GestureDetector(
-          onTap: onTapSupport,
+        TextButton(
+          onPressed: onTapSupport,
           child: const Text(
             'تواصل مع الدعم الفني',
             style: TextStyle(
               color: AppColors.indigo,
               fontWeight: FontWeight.w900,
-              decoration: TextDecoration.underline,
             ),
           ),
         ),

@@ -14,6 +14,7 @@ class TowersTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -48,18 +49,18 @@ class TowersTab extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              const Text(
+              Text(
                 'أبراجنا',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
-                  color: AppColors.slate900,
+                  color: colors.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'مواقع الأبراج المتاحة لخدمتك.',
-                style: TextStyle(color: AppColors.slate500),
+                style: TextStyle(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               SizedBox(

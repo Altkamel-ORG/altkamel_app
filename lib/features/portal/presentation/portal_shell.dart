@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/app_config/app_config_controller.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/data/biometric_login_service.dart';
@@ -167,13 +169,13 @@ class _PortalShellState extends State<PortalShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final tabs = [
       DashboardTab(
         controller: widget.controller,
         onGoToPackages: () {
           _showPackages();
         },
+        onGoToInvoices: () => _selectTab(2),
         appConfigController: widget.appConfigController,
       ),
       TowersTab(controller: widget.controller),
@@ -191,32 +193,178 @@ class _PortalShellState extends State<PortalShell> with WidgetsBindingObserver {
       body: SafeArea(
         child: IndexedStack(index: _tabIndex, children: tabs),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _GlacierNavigationDock(
         selectedIndex: _tabIndex,
-        onDestinationSelected: _selectTab,
-        indicatorColor: colors.primaryContainer,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.space_dashboard_outlined),
-            selectedIcon: Icon(Icons.space_dashboard, color: colors.primary),
-            label: 'الرئيسية',
+        onSelected: _selectTab,
+      ),
+    );
+  }
+}
+
+/// A floating, frosted navigation dock that takes its color from the
+/// Altkamel blue system while preserving clear labels and large touch targets.
+class _GlacierNavigationDock extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  const _GlacierNavigationDock({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  static const _items = [
+    (
+      icon: Icons.space_dashboard_outlined,
+      activeIcon: Icons.space_dashboard,
+      label: 'الرئيسية',
+    ),
+    (
+      icon: Icons.cell_tower_outlined,
+      activeIcon: Icons.cell_tower,
+      label: 'الأبراج',
+    ),
+    (
+      icon: Icons.receipt_long_outlined,
+      activeIcon: Icons.receipt_long,
+      label: 'الفواتير',
+    ),
+    (icon: Icons.person_outline, activeIcon: Icons.person, label: 'حسابي'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = colors.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(28);
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: (isDark ? const Color(0xFF111827) : Colors.white)
+                  .withValues(alpha: isDark ? 0.82 : 0.78),
+              borderRadius: radius,
+              border: Border.all(
+                color: (isDark ? Colors.white : AppColors.indigo).withValues(
+                  alpha: isDark ? 0.14 : 0.12,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.10),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: SizedBox(
+              height: 66,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final itemWidth = constraints.maxWidth / _items.length;
+                  // The navigation labels use Arabic's RTL layout, so logical
+                  // tab indexes run from right to left on screen. Position the
+                  // one shared indicator explicitly instead of relying on
+                  // alignment resolution; that keeps it attached to the
+                  // selected item throughout the slide animation.
+                  final isRtl = Directionality.of(context) == TextDirection.rtl;
+                  final visualIndex = isRtl
+                      ? _items.length - 1 - selectedIndex
+                      : selectedIndex;
+                  return Stack(
+                    children: [
+                      AnimatedPositioned(
+                        left: visualIndex * itemWidth + 3,
+                        top: 6,
+                        bottom: 6,
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        child: Container(
+                          width: itemWidth - 6,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: AppGradients.button,
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: List.generate(_items.length, (index) {
+                          final item = _items[index];
+                          return Expanded(
+                            child: _GlacierNavigationItem(
+                              icon: item.icon,
+                              activeIcon: item.activeIcon,
+                              label: item.label,
+                              selected: selectedIndex == index,
+                              onTap: () => onSelected(index),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.cell_tower_outlined),
-            selectedIcon: Icon(Icons.cell_tower, color: colors.primary),
-            label: 'الأبراج',
+        ),
+      ),
+    );
+  }
+}
+
+class _GlacierNavigationItem extends StatelessWidget {
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _GlacierNavigationItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                selected ? activeIcon : icon,
+                color: selected ? Colors.white : colors.onSurfaceVariant,
+                size: 21,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? Colors.white : colors.onSurfaceVariant,
+                  fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                  fontSize: 10,
+                ),
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long, color: colors.primary),
-            label: 'الفواتير',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: colors.primary),
-            label: 'حسابي',
-          ),
-        ],
+        ),
       ),
     );
   }

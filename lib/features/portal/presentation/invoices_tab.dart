@@ -14,6 +14,7 @@ class InvoicesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -43,14 +44,14 @@ class InvoicesTab extends StatelessWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == 0) {
-                      return const Padding(
+                      return Padding(
                         padding: EdgeInsets.only(bottom: 4),
                         child: Text(
                           'الفواتير',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.slate900,
+                            color: colors.onSurface,
                           ),
                         ),
                       );
